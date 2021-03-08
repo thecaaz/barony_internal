@@ -52,42 +52,12 @@ public:
 };
 Entity* localPlayer = NULL;
 
-bool Hook(void* toHook, void* ourFunct, int len) {
-	if (len < 5)
-		return false;
-
-	DWORD curProtection;
-	VirtualProtect(toHook, len, PAGE_EXECUTE_READWRITE, &curProtection);
-
-	memset(toHook, 0x90, len);
-
-	uintptr_t relativeAddress = ((uintptr_t)ourFunct - (uintptr_t)toHook) - 5;
-
-	*(BYTE*)toHook = 0xE9;
-	*(DWORD*)((DWORD)toHook + 1) = relativeAddress;
-
-	DWORD temp;
-	VirtualProtect(toHook, len, curProtection, &temp);
-}
-
-DWORD jmpBackAddy;
-void __declspec(naked) ourFunct() {
-	__asm {
-	code:
-		cmp[ebx + 0x124], 0x2
-			jne instakill
-			jmp[jmpBackAddy]
-
-			instakill :
-			mov[ebx + 0x110], 0x0
-			jmp[jmpBackAddy]
-	}
-}
-
 void __fastcall setHealth(void* _this, void* edx, int newHealth) {
 	auto entityTest = (Entity*)resolveEntityPointer(_this);
 	if ((uintptr_t)localPlayer == (uintptr_t)entityTest)
 		newHealth = localPlayer->MaxHealth;
+	else
+		newHealth = 0;
 	oSetHealth(_this, newHealth);
 }
 
@@ -101,12 +71,7 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
-	auto hookLen = 6;
-	auto hookAddress = moduleBase + 0x111F02;
-	jmpBackAddy = hookAddress + hookLen;
-
 	auto calcHealthAddy = moduleBase + 0x111e90;
-
 	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)setHealth);
 	resolveEntityPointer = (hkResolvesEntityPointer)(moduleBase + 0x111DF0);
 
@@ -119,17 +84,6 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 			std::cout << "YOU PRESSED F1 OMG\n";
 		}
 
-		if (GetAsyncKeyState(VK_F4) & 1) {
-			godmode = !godmode;
-			if (godmode) {
-
-			}
-			else {
-				Hook((void*)hookAddress, ourFunct, hookLen);
-			}
-		}
-
-		localPlayer->Health = localPlayer->MaxHealth;
 		localPlayer->Mana = localPlayer->MaxMana;
 		localPlayer->Hunger = 999;
 
