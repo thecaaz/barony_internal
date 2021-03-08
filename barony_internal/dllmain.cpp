@@ -4,9 +4,11 @@
 #include <iostream>
 #pragma comment (lib,"detours.lib")
 
-typedef void(__thiscall* hkCalcHealth)(void* _this, int param1);
+typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
+typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
 
-hkCalcHealth oCalcHealth = nullptr;
+hkSetHealth oSetHealth = nullptr;
+hkResolvesEntityPointer resolveEntityPointer = nullptr;
 
 class Entity
 {
@@ -48,6 +50,7 @@ public:
 	int32_t Alchemy; //0x0280
 	char pad_0284[836]; //0x0284
 };
+Entity* localPlayer = NULL;
 
 bool Hook(void* toHook, void* ourFunct, int len) {
 	if (len < 5)
@@ -81,8 +84,11 @@ void __declspec(naked) ourFunct() {
 	}
 }
 
-void __fastcall calcHealth(void* _this, void* edx, int _param1) {
-	oCalcHealth(_this, _param1);
+void __fastcall setHealth(void* _this, void* edx, int newHealth) {
+	auto entityTest = (Entity*)resolveEntityPointer(_this);
+	if ((uintptr_t)localPlayer == (uintptr_t)entityTest)
+		newHealth = localPlayer->MaxHealth;
+	oSetHealth(_this, newHealth);
 }
 
 DWORD WINAPI HackThread(HMODULE hModule) {
@@ -99,11 +105,10 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	auto hookAddress = moduleBase + 0x111F02;
 	jmpBackAddy = hookAddress + hookLen;
 
-	Entity* localPlayer = NULL;
-
 	auto calcHealthAddy = moduleBase + 0x111e90;
 
-	oCalcHealth = (hkCalcHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)calcHealth);
+	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)setHealth);
+	resolveEntityPointer = (hkResolvesEntityPointer)(moduleBase + 0x111DF0);
 
 	bool godmode = false;
 
@@ -154,7 +159,7 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 		Sleep(10);
 	}
 
-	DetourRemove((PBYTE)oCalcHealth, (PBYTE)calcHealth);
+	DetourRemove((PBYTE)oSetHealth, (PBYTE)setHealth);
 	fclose(f);
 	FreeConsole();
 	FreeLibraryAndExitThread(hModule, 0);
