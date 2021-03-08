@@ -2,6 +2,7 @@
 #include "pch.h"
 #include "detours.h"
 #include <iostream>
+#include <map>
 #pragma comment (lib,"detours.lib")
 
 typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
@@ -9,7 +10,6 @@ typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
 
 hkSetHealth oSetHealth = nullptr;
 hkResolvesEntityPointer resolveEntityPointer = nullptr;
-
 class Entity
 {
 public:
@@ -49,8 +49,27 @@ public:
 	int32_t Unarmed; //0x027C
 	int32_t Alchemy; //0x0280
 	char pad_0284[836]; //0x0284
-};
+}; //Size: 0x05C8
+
+class EntityPosition
+{
+public:
+	char pad_0000[112]; //0x0000
+	double PositionX; //0x0070
+	double PositionY; //0x0078
+	double PositionZ; //0x0080
+	double RotationX; //0x0088
+	double RotationY; //0x0090
+	double RotationZ; //0x0098
+	char pad_00A0[72]; //0x00A0
+	double VelX; //0x00E8
+	double VelY; //0x00F0
+	double VelZ; //0x00F8
+}; //Size: 0x0100
 Entity* localPlayer = NULL;
+EntityPosition* localPlayerPosition = NULL;
+
+std::map<uintptr_t, Entity*> entityMap;
 
 void __fastcall setHealth(void* _this, void* edx, int newHealth) {
 	auto entityTest = (Entity*)resolveEntityPointer(_this);
@@ -59,6 +78,14 @@ void __fastcall setHealth(void* _this, void* edx, int newHealth) {
 	else
 		newHealth = 0;
 	oSetHealth(_this, newHealth);
+}
+
+int __fastcall myResolvesEntityPointer(void* param_1) {
+	auto ent = (Entity*)resolveEntityPointer(param_1);
+	if ((uintptr_t)localPlayer != (uintptr_t)ent && (uintptr_t)ent != NULL) {
+		entityMap[(uintptr_t)param_1] = ent;
+	}
+	return (int)ent;
 }
 
 DWORD WINAPI HackThread(HMODULE hModule) {
@@ -74,20 +101,21 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	auto calcHealthAddy = moduleBase + 0x111e90;
 	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)setHealth);
 	resolveEntityPointer = (hkResolvesEntityPointer)(moduleBase + 0x111DF0);
+	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 
 	bool godmode = false;
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
 		localPlayer = *(Entity**)(moduleBase + 0x326994);
 
-		if (GetAsyncKeyState(VK_F1) & 1) {
-			std::cout << "YOU PRESSED F1 OMG\n";
-		}
+		uintptr_t xxx = *(uintptr_t*)(moduleBase + 0x326678);
+		xxx = *(uintptr_t*)(xxx);
+		localPlayerPosition = *(EntityPosition**)(xxx + 0xC);
 
 		localPlayer->Mana = localPlayer->MaxMana;
 		localPlayer->Hunger = 999;
 
-		if (GetAsyncKeyState(VK_F2) & 1) {
+		if (GetAsyncKeyState(VK_F1) & 1) {
 			localPlayer->Alchemy = 100;
 			localPlayer->Stealth = 100;
 			localPlayer->Sword = 100;
@@ -106,14 +134,23 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 			localPlayer->Unarmed = 100;
 		}
 
-		if (GetAsyncKeyState(VK_F3) & 1) {
+		if (GetAsyncKeyState(VK_F2) & 1) {
 			localPlayer->Experience = 100;
 		}
+
+		auto count = 0;
+		for (auto const& [key, val] : entityMap)
+		{
+			count++;
+		}
+
+		std::cout << "EntityMap Count: " << count << "\n";
 
 		Sleep(10);
 	}
 
 	DetourRemove((PBYTE)oSetHealth, (PBYTE)setHealth);
+	DetourRemove((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 	fclose(f);
 	FreeConsole();
 	FreeLibraryAndExitThread(hModule, 0);
