@@ -3,6 +3,9 @@
 #include "detours.h"
 #include <iostream>
 #include <map>
+#include <array>
+#include <Psapi.h>
+#include "patterns.h"
 #pragma comment (lib,"detours.lib")
 
 typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
@@ -98,9 +101,9 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
-	auto calcHealthAddy = moduleBase + 0x111e90;
+	auto calcHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
 	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)setHealth);
-	resolveEntityPointer = (hkResolvesEntityPointer)(moduleBase + 0x111DF0);
+	resolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
 	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 
 	bool godmode = false;
