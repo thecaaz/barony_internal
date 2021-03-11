@@ -106,7 +106,7 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	resolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
 	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 
-	bool godmode = false;
+	auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
 		localPlayer = *(Entity**)(moduleBase + 0x326994);
