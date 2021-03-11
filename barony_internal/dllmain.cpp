@@ -101,8 +101,8 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
-	auto calcHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
-	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)calcHealthAddy, (PBYTE)setHealth);
+	auto oSetHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
+	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)oSetHealthAddy, (PBYTE)setHealth);
 	resolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
 	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 	auto localPlayerAddy = *(uintptr_t*)(findPattern(NULL, "\x0F\x84????\x8B\x80????\x8B\xB6????\x8B\x00\x8B\x56\x08\x83\xF8\x25\x7E\x03\x8D\x50\x9C") + 14);
