@@ -6,6 +6,7 @@
 #include <array>
 #include <Psapi.h>
 #include "patterns.h"
+#include <vector>
 #pragma comment (lib,"detours.lib")
 
 typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
@@ -73,8 +74,9 @@ Entity* localPlayer = NULL;
 EntityPosition* localPlayerPosition = NULL;
 
 std::map<uintptr_t, Entity*> entityMap;
+std::map<uintptr_t, EntityPosition*> entityPositionMap;
 
-void __fastcall setHealth(void* _this, void* edx, int newHealth) {
+void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
 	auto entityTest = (Entity*)resolveEntityPointer(_this);
 	if ((uintptr_t)localPlayer == (uintptr_t)entityTest)
 		newHealth = localPlayer->MaxHealth;
@@ -87,6 +89,7 @@ int __fastcall myResolvesEntityPointer(void* param_1) {
 	auto ent = (Entity*)resolveEntityPointer(param_1);
 	if ((uintptr_t)localPlayer != (uintptr_t)ent && (uintptr_t)ent != NULL) {
 		entityMap[(uintptr_t)param_1] = ent;
+		entityPositionMap[(uintptr_t)param_1] = (EntityPosition*)param_1;
 	}
 	return (int)ent;
 }
@@ -101,11 +104,13 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
+	auto localPlayerAddy = *(uintptr_t*)(findPattern(NULL, "\x0F\x84????\x8B\x80????\x8B\xB6????\x8B\x00\x8B\x56\x08\x83\xF8\x25\x7E\x03\x8D\x50\x9C") + 14);
+
 	auto oSetHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
-	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)oSetHealthAddy, (PBYTE)setHealth);
+	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)oSetHealthAddy, (PBYTE)mySetHealth);
+
 	resolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
 	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
-	auto localPlayerAddy = *(uintptr_t*)(findPattern(NULL, "\x0F\x84????\x8B\x80????\x8B\xB6????\x8B\x00\x8B\x56\x08\x83\xF8\x25\x7E\x03\x8D\x50\x9C") + 14);
 
 	auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
 
@@ -142,18 +147,40 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 			localPlayer->Experience = 100;
 		}
 
+		std::vector<uintptr_t> keysToRemove;
 		auto count = 0;
 		for (auto const& [key, val] : entityMap)
 		{
-			count++;
+			if (val->Health < 1) {
+				keysToRemove.push_back(key);
+			}
+			else {
+				count++;
+			}
+		}
+		std::cout << "EntityMap Count: " << count << "\n";
+
+		for (auto const& keyToRemove : keysToRemove) {
+			entityMap.erase(keyToRemove);
+			entityPositionMap.erase(keyToRemove);
 		}
 
-		std::cout << "EntityMap Count: " << count << "\n";
+		if (GetAsyncKeyState(VK_F3) & 1) {
+			auto count = 0;
+			for (auto const& [key, val] : entityMap)
+			{
+				auto test = entityPositionMap[key];
+				test->PositionX = localPlayerPosition->PositionX;
+				test->PositionY = localPlayerPosition->PositionY;
+				count++;
+			}
+
+		}
 
 		Sleep(10);
 	}
 
-	DetourRemove((PBYTE)oSetHealth, (PBYTE)setHealth);
+	DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
 	DetourRemove((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 	fclose(f);
 	FreeConsole();
