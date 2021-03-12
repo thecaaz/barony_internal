@@ -82,8 +82,13 @@ std::map<uintptr_t, EntityPosition*> entityPositionMap;
 float viewMatrix[16] = { 0.0 };
 
 void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
-	auto entityTest = (Entity*)resolveEntityPointer(_this);
-	if ((uintptr_t)localPlayer == (uintptr_t)entityTest)
+	auto entityData = (Entity*)resolveEntityPointer(_this);
+	if ((uintptr_t)entityData == NULL)
+	{
+		oSetHealth(_this, newHealth);
+		return;
+	}
+	if ((uintptr_t)localPlayer == (uintptr_t)entityData)
 		newHealth = localPlayer->MaxHealth;
 	else
 		newHealth = 0;
