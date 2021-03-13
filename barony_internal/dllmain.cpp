@@ -210,7 +210,7 @@ BOOL __stdcall mySwapBuffers(HDC hDc) {
 		//Setup our context
 		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity();
-		glOrtho(0.000000, 1152.000000, 0.000000, 864.000000, -100.000000, 100.000000);  //might want to make these your actual screen resolution
+		glOrtho(0.000000, 1152.000000, 0.000000, 864.000000, -1, 1);
 		glMatrixMode(GL_MODELVIEW);
 		glLoadIdentity();
 		glClearColor(0, 0, 0, 1.0);
@@ -221,6 +221,16 @@ BOOL __stdcall mySwapBuffers(HDC hDc) {
 
 	//Draw something
 	GL::DrawOutline(300, 300, 200, 200, 2.0f, rgb::red);
+
+	vec3 screen = { 0,0,0 };
+	for (auto const& [key, val] : entityMap)
+	{
+		auto position = entityPositionMap[key];
+
+		if (WorldToScreen({ (float)position->PositionX,(float)position->PositionY,(float)position->PositionZ }, screen, viewMatrix, 1152, 864)) {
+			GL::DrawOutline(screen.x, screen.y, 200, 200, 2.0f, rgb::red);
+		}
+	}
 
 	//Make thread to use games context again
 	wglMakeCurrent(hDc, gameContext);
@@ -321,6 +331,9 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
 	DetourRemove((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 	DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
+
+	Sleep(10);
+
 	fclose(f);
 	FreeConsole();
 	FreeLibraryAndExitThread(hModule, 0);
