@@ -119,7 +119,7 @@ struct vec4 {
 	float x, y, z, w;
 };
 
-bool WorldToScreen(vec3 pos, vec3 screen, float matrix[16], int windowWidth, int windowHeight)
+bool WorldToScreen(vec3 pos, vec3& screen, float matrix[16], int windowWidth, int windowHeight)
 {
 	//Matrix-vector Product, multiplying world(eye) coordinates by projection matrix = clipCoords
 	vec4 clipCoords;
@@ -144,6 +144,8 @@ bool WorldToScreen(vec3 pos, vec3 screen, float matrix[16], int windowWidth, int
 }
 
 void getViewMatrix() {
+	if ((uintptr_t)localPlayerPosition == NULL) return;
+
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
 	float fnear = 0.1f; //nearest distance from which you can see
@@ -164,11 +166,12 @@ void getViewMatrix() {
 	cameraPosition.y = (float)*(double*)(moduleBase + 0x2E4FE0);
 	cameraPosition.z = (float)*(double*)(moduleBase + 0x2E4FE8);
 
-	auto x = (double*)(0x00BF4FF0);
-	auto y = (double*)(0x00BF4FF8);
+	auto anglex = (float)localPlayerPosition->RotationX;
 
-	cameraAngle.x = (float)*(double*)(0x00BF4FF0);
-	cameraAngle.y = (float)*(double*)(0x00BF4FF8);
+	anglex = anglex / 3 - 1;
+
+	cameraAngle.x = (float)localPlayerPosition->RotationX;
+	cameraAngle.y = (float)localPlayerPosition->RotationY;
 	cameraAngle.z = 0;
 
 	glm::mat4 rotate_x = glm::rotate(glm::mat4(), cameraAngle.x, glm::vec3(1.0f, 0.0f, 0.0f)); //rotate around x
@@ -193,6 +196,9 @@ HGLRC myContext;
 HGLRC gameContext;
 
 BOOL __stdcall mySwapBuffers(HDC hDc) {
+
+	if ((uintptr_t)localPlayer == NULL)
+		return oSwapBuffers(hDc);
 
 	//Save the games context
 	gameContext = wglGetCurrentContext();
@@ -222,6 +228,7 @@ BOOL __stdcall mySwapBuffers(HDC hDc) {
 	//Draw something
 	GL::DrawOutline(300, 300, 200, 200, 2.0f, rgb::red);
 
+	getViewMatrix();
 	vec3 screen = { 0,0,0 };
 	for (auto const& [key, val] : entityMap)
 	{
@@ -261,7 +268,6 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
-		getViewMatrix();
 
 		localPlayer = *(Entity**)(localPlayerAddy);
 
