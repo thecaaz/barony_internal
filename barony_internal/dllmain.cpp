@@ -11,13 +11,16 @@
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/detail/glm.cpp"
 #include "glm/gtc/type_ptr.hpp"
+#include "glDraw.h"
 #pragma comment (lib,"detours.lib")
 
 typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
 typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
+typedef BOOL(__stdcall* hkSwapBuffers)(HDC hDc);
 
 hkSetHealth oSetHealth = nullptr;
-hkResolvesEntityPointer resolveEntityPointer = nullptr;
+hkResolvesEntityPointer oResolveEntityPointer = nullptr;
+hkSwapBuffers oSwapBuffers = nullptr;
 class Entity
 {
 public:
@@ -82,7 +85,7 @@ std::map<uintptr_t, EntityPosition*> entityPositionMap;
 float viewMatrix[16] = { 0.0 };
 
 void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
-	auto entityData = (Entity*)resolveEntityPointer(_this);
+	auto entityData = (Entity*)oResolveEntityPointer(_this);
 	if ((uintptr_t)entityData == NULL)
 	{
 		oSetHealth(_this, newHealth);
@@ -96,7 +99,7 @@ void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
 }
 
 int __fastcall myResolvesEntityPointer(void* param_1) {
-	auto ent = (Entity*)resolveEntityPointer(param_1);
+	auto ent = (Entity*)oResolveEntityPointer(param_1);
 	if ((uintptr_t)localPlayer != (uintptr_t)ent && (uintptr_t)ent != NULL) {
 		entityMap[(uintptr_t)param_1] = ent;
 		entityPositionMap[(uintptr_t)param_1] = (EntityPosition*)param_1;
@@ -185,6 +188,17 @@ void getViewMatrix() {
 		viewMatrix[i] = pSource[i];
 }
 
+BOOL __stdcall mySwapBuffers(HDC hDc) {
+
+	/*GL::SetupOrtho();
+
+	GL::DrawOutline(300, 300, 200, 200, 2.0f, rgb::red);
+
+	GL::RestoreGL();*/
+
+	return oSwapBuffers(hDc);
+}
+
 DWORD WINAPI HackThread(HMODULE hModule) {
 	//Create Console
 	AllocConsole();
@@ -200,10 +214,12 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	auto oSetHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
 	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)oSetHealthAddy, (PBYTE)mySetHealth);
 
-	resolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
-	resolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
+	oResolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
+	oResolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 
 	auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
+	oSwapBuffers = (hkSwapBuffers)DetourFunction((PBYTE)wglSwapBuffersAddy, (PBYTE)mySwapBuffers);
+
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
 		getViewMatrix();
@@ -274,7 +290,8 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	}
 
 	DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
-	DetourRemove((PBYTE)resolveEntityPointer, (PBYTE)myResolvesEntityPointer);
+	DetourRemove((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
+	DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
 	fclose(f);
 	FreeConsole();
 	FreeLibraryAndExitThread(hModule, 0);

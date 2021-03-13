@@ -16,6 +16,9 @@
     <Filter Include="glm">
       <UniqueIdentifier>{5a56254e-8a9c-4aa3-9238-e826e5879a52}</UniqueIdentifier>
     </Filter>
+    <Filter Include="OpenGl">
+      <UniqueIdentifier>{c8932509-351b-4e0e-9305-128c0482ca13}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="glm\detail\_fixes.hpp">
@@ -456,6 +459,9 @@
     <ClInclude Include="pch.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="glDraw.h">
+      <Filter>OpenGl</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">
@@ -463,6 +469,9 @@
     </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="glDraw.cpp">
+      <Filter>OpenGl</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
