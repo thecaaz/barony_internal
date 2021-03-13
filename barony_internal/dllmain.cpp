@@ -188,13 +188,42 @@ void getViewMatrix() {
 		viewMatrix[i] = pSource[i];
 }
 
+bool contextCreated = false;
+HGLRC myContext;
+HGLRC gameContext;
+
 BOOL __stdcall mySwapBuffers(HDC hDc) {
 
-	/*GL::SetupOrtho();
+	//Save the games context
+	gameContext = wglGetCurrentContext();
 
+	//Create our own context if it hasn't been created yet
+	if (contextCreated == false)
+	{
+		contextCreated = true;
+		//Create new context
+		myContext = wglCreateContext(hDc);
+
+		//Make thread use our context
+		wglMakeCurrent(hDc, myContext);
+
+		//Setup our context
+		glMatrixMode(GL_PROJECTION);
+		glLoadIdentity();
+		glOrtho(0.000000, 1152.000000, 0.000000, 864.000000, -100.000000, 100.000000);  //might want to make these your actual screen resolution
+		glMatrixMode(GL_MODELVIEW);
+		glLoadIdentity();
+		glClearColor(0, 0, 0, 1.0);
+	}
+
+	//Make thread use our context
+	wglMakeCurrent(hDc, myContext);
+
+	//Draw something
 	GL::DrawOutline(300, 300, 200, 200, 2.0f, rgb::red);
 
-	GL::RestoreGL();*/
+	//Make thread to use games context again
+	wglMakeCurrent(hDc, gameContext);
 
 	return oSwapBuffers(hDc);
 }
