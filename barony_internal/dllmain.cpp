@@ -154,31 +154,27 @@ void getViewMatrix() {
 	float fov = 90.f;
 
 	//the perspective matrix
-	glm::mat4 projection = glm::perspective(fov, faspect, fnear, fffar);
+	glm::mat4 projection = glm::perspective(45.f, faspect, fnear, fffar);
 
 	//you can also use this one with infinite eye see distance but i dont like it
-	//glm::mat4 projection = glm::infinitePerspective(fov, faspect, fnear);
+	//glm::mat4 projection = glm::infinitePerspective(45.f, faspect, fnear);
 
 	glm::vec3 cameraAngle = { 0,0,0 };
 	glm::vec3 cameraPosition = { 0,0,0 };
 
-	cameraPosition.x = (float)*(double*)(moduleBase + 0x2E4FD8);
-	cameraPosition.y = (float)*(double*)(moduleBase + 0x2E4FE0);
-	cameraPosition.z = (float)*(double*)(moduleBase + 0x2E4FE8);
-
-	auto anglex = (float)localPlayerPosition->RotationX;
-
-	anglex = anglex / 3 - 1;
+	cameraPosition.x = (float)(localPlayerPosition->PositionX);
+	cameraPosition.y = (float)(localPlayerPosition->PositionY);
+	cameraPosition.z = (float)(localPlayerPosition->PositionZ);
 
 	cameraAngle.x = (float)localPlayerPosition->RotationX;
 	cameraAngle.y = (float)localPlayerPosition->RotationY;
 	cameraAngle.z = 0;
 
+	glm::mat4 translate = glm::translate(glm::mat4(), cameraPosition); //make translation matrix
+
 	glm::mat4 rotate_x = glm::rotate(glm::mat4(), cameraAngle.x, glm::vec3(1.0f, 0.0f, 0.0f)); //rotate around x
 	glm::mat4 rotate_y = glm::rotate(glm::mat4(), cameraAngle.y, glm::vec3(0.0f, 1.0f, 0.0f)); //rotate around y
 	glm::mat4 rotate_z = glm::rotate(glm::mat4(), cameraAngle.z, glm::vec3(0.0f, 0.0f, 1.0f)); //rotate around z
-
-	glm::mat4 translate = glm::translate(glm::mat4(), cameraPosition); //make translation matrix
 
 	glm::mat4 model = translate * rotate_z * rotate_y * rotate_x; //here will be stored the model matrix for camera, mult in this order!
 
@@ -339,6 +335,8 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
 
 	Sleep(10);
+
+	delete myContext;
 
 	fclose(f);
 	FreeConsole();
