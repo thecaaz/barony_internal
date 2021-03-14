@@ -297,8 +297,11 @@
     <ClInclude Include="glm\vec3.hpp" />
     <ClInclude Include="glm\vec4.hpp" />
     <ClInclude Include="glm\vector_relational.hpp" />
+    <ClInclude Include="hooks.h" />
+    <ClInclude Include="main.h" />
     <ClInclude Include="patterns.h" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="sdk.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
