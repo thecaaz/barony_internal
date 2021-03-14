@@ -259,8 +259,8 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	oResolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
 	oResolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 
-	auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
-	oSwapBuffers = (hkSwapBuffers)DetourFunction((PBYTE)wglSwapBuffersAddy, (PBYTE)mySwapBuffers);
+	//auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
+	//oSwapBuffers = (hkSwapBuffers)DetourFunction((PBYTE)wglSwapBuffersAddy, (PBYTE)mySwapBuffers);
 
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
@@ -332,7 +332,7 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
 	DetourRemove((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
-	DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
+	//DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
 
 	Sleep(10);
 
