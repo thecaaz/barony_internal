@@ -79,7 +79,7 @@ void getViewMatrix() {
 	float fov = 90.f;
 
 	//the perspective matrix
-	glm::mat4 projection = glm::perspective(45.f, faspect, fnear, fffar);
+	glm::mat4 projection = glm::perspective(glm::radians(45.0f), faspect, fnear, fffar);
 
 	//you can also use this one with infinite eye see distance but i dont like it
 	//glm::mat4 projection = glm::infinitePerspective(45.f, faspect, fnear);
@@ -91,8 +91,8 @@ void getViewMatrix() {
 	cameraPosition.y = (float)(localPlayerPosition->PositionY);
 	cameraPosition.z = (float)(localPlayerPosition->PositionZ);
 
-	cameraAngle.x = (float)localPlayerPosition->RotationX;
-	cameraAngle.y = (float)localPlayerPosition->RotationY;
+	cameraAngle.x = (float)localPlayerPosition->RotationY;
+	cameraAngle.y = (float)localPlayerPosition->RotationX;
 	cameraAngle.z = 0;
 
 	glm::mat4 translate = glm::translate(glm::mat4(), cameraPosition); //make translation matrix

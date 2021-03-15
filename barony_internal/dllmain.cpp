@@ -6,7 +6,6 @@
 extern hkSetHealth oSetHealth;
 extern  hkResolvesEntityPointer oResolveEntityPointer;
 extern  hkSwapBuffers oSwapBuffers;
-extern hkAccelerate oAccelerate;
 Entity* localPlayer = NULL;
 EntityPosition* localPlayerPosition = NULL;
 float viewMatrix[16] = { 0.0 };
@@ -22,6 +21,8 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	std::cout << "test\n";
 
+	auto test = findPattern(NULL, "\xD9?\x04\xD9?\x04\xD9?\x08\xD9?\x08\xD9?\x0C\xD9?\x0C\xD9?\x10\xD9?\x10\xD9?\x14\xD9?\x14\xD9?\x18\xD9?\x18\xD9?\x1C\xD9?\x1C\xD9?\x20\xD9?\x20\xD9?\x24\xD9?\x24\xD9?\x28\xD9?\x28\xD9?\x2C\xD9?\x2C\xD9?\x30\xD9?\x30\xD9?\x34\xD9?\x34\xD9?\x38\xD9?\x38\xD9?\x3C\xD9?\x3C");
+
 	auto moduleBase = (uintptr_t)GetModuleHandle(NULL);
 
 	auto localPlayerAddy = *(uintptr_t*)(findPattern(NULL, "\x0F\x84????\x8B\x80????\x8B\xB6????\x8B\x00\x8B\x56\x08\x83\xF8\x25\x7E\x03\x8D\x50\x9C") + 14);
@@ -34,7 +35,6 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	//auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
 	//oSwapBuffers = (hkSwapBuffers)DetourFunction((PBYTE)wglSwapBuffersAddy, (PBYTE)mySwapBuffers);
-
 
 	while (!GetAsyncKeyState(VK_END) & 1) {
 
@@ -108,8 +108,6 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 	//DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
 
 	Sleep(10);
-
-	delete myContext;
 
 	fclose(f);
 	FreeConsole();
