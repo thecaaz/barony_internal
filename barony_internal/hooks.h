@@ -1,20 +1,6 @@
 #pragma once
 #include "main.h"
 
-typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
-typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
-typedef BOOL(__stdcall* hkSwapBuffers)(HDC hDc);
-extern Entity* localPlayer;
-extern EntityPosition* localPlayerPosition;
-
-extern std::map<uintptr_t, Entity*> entityMap;
-extern std::map<uintptr_t, EntityPosition*> entityPositionMap;
-extern float viewMatrix[16];
-
-hkSetHealth oSetHealth = nullptr;
-hkResolvesEntityPointer oResolveEntityPointer = nullptr;
-hkSwapBuffers oSwapBuffers = nullptr;
-
 bool contextCreated = false;
 HGLRC myContext;
 HGLRC gameContext;

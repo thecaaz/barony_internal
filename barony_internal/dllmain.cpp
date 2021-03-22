@@ -1,17 +1,6 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include "main.h"
-#include "sdk.h"
 #include "hooks.h"
-
-extern hkSetHealth oSetHealth;
-extern  hkResolvesEntityPointer oResolveEntityPointer;
-extern  hkSwapBuffers oSwapBuffers;
-Entity* localPlayer = NULL;
-EntityPosition* localPlayerPosition = NULL;
-float viewMatrix[16] = { 0.0 };
-
-std::map<uintptr_t, Entity*> entityMap;
-std::map<uintptr_t, EntityPosition*> entityPositionMap;
 
 DWORD WINAPI HackThread(HMODULE hModule) {
 	//Create Console
@@ -40,11 +29,12 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 		localPlayer = *(Entity**)(localPlayerAddy);
 
-		uintptr_t xxx = *(uintptr_t*)(moduleBase + 0x326678);
-		xxx = *(uintptr_t*)(xxx);
-		localPlayerPosition = *(EntityPosition**)(xxx + 0xC);
+		uintptr_t playerStructThingy = *(uintptr_t*)(moduleBase + 0x326678);
+		playerStructThingy = *(uintptr_t*)(playerStructThingy);
+		localPlayerPosition = *(EntityPosition**)(playerStructThingy + 0xC);
 
 		localPlayer->Mana = localPlayer->MaxMana;
+		localPlayer->Health = localPlayer->MaxHealth;
 		localPlayer->Hunger = 999;
 
 		if (GetAsyncKeyState(VK_F1) & 1) {

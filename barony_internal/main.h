@@ -13,6 +13,7 @@
 #include "glm/detail/glm.cpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "glDraw.h"
+#include "sdk.h"
 #pragma comment (lib,"detours.lib")
 
 struct vec3d {
@@ -26,3 +27,18 @@ struct vec3 {
 struct vec4 {
 	float x, y, z, w;
 };
+
+typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
+typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
+typedef BOOL(__stdcall* hkSwapBuffers)(HDC hDc);
+
+hkSetHealth oSetHealth = nullptr;
+hkResolvesEntityPointer oResolveEntityPointer = nullptr;
+hkSwapBuffers oSwapBuffers = nullptr;
+
+Entity* localPlayer = NULL;
+EntityPosition* localPlayerPosition = NULL;
+float viewMatrix[16] = { 0.0 };
+
+std::map<uintptr_t, Entity*> entityMap;
+std::map<uintptr_t, EntityPosition*> entityPositionMap;
