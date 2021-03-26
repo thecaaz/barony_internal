@@ -5,6 +5,22 @@ bool contextCreated = false;
 HGLRC myContext;
 HGLRC gameContext;
 
+class Hook {
+public:
+	Hook(void* functionAddress, void* hookFunctionAddress, uintptr_t* originalFunctionCallback) {
+		this->functionAddress = functionAddress;
+		this->hookFunctionAddress = hookFunctionAddress;
+		*originalFunctionCallback = (uintptr_t)DetourFunction((PBYTE)functionAddress, (PBYTE)hookFunctionAddress);
+	}
+
+	void Disable() {
+		DetourRemove((PBYTE)functionAddress, (PBYTE)hookFunctionAddress);
+	}
+private:
+	void* functionAddress = nullptr;
+	void* hookFunctionAddress = nullptr;
+};
+
 void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
 	auto entityData = (Entity*)oResolveEntityPointer(_this);
 	if ((uintptr_t)entityData == NULL)
@@ -78,7 +94,7 @@ BOOL __stdcall mySwapBuffers(HDC hDc) {
 	return oSwapBuffers(hDc);
 }
 
-bool Hook(void* toHook, void* ourFunct, int len) {
+bool HookAsm(void* toHook, void* ourFunct, int len) {
 	if (len < 5)
 		return false;
 

@@ -17,11 +17,9 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 
 	auto localPlayerAddy = *(uintptr_t*)(findPattern(NULL, "\x0F\x84????\x8B\x80????\x8B\xB6????\x8B\x00\x8B\x56\x08\x83\xF8\x25\x7E\x03\x8D\x50\x9C") + 14);
 
-	auto oSetHealthAddy = findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB");
-	oSetHealth = (hkSetHealth)DetourFunction((PBYTE)oSetHealthAddy, (PBYTE)mySetHealth);
-
-	oResolveEntityPointer = (hkResolvesEntityPointer)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81");
-	oResolveEntityPointer = (hkResolvesEntityPointer)DetourFunction((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
+	std::vector<Hook*> hooks;
+	hooks.push_back(new Hook((void*)findPattern(NULL, "\x55\x8B\xEC\x51\x53\x56\x57\x8B\xF9\xE8????\x8B\xD8\x85\xDB"), mySetHealth, (uintptr_t*)&oSetHealth));
+	hooks.push_back(new Hook((void*)findPattern(NULL, "\x8B\x81????\x3D????\x75?\x83\x3D?????\x75?\x8B\x81"), myResolvesEntityPointer, (uintptr_t*)&oResolveEntityPointer));
 
 	//auto wglSwapBuffersAddy = (uintptr_t)GetProcAddress(GetModuleHandle(L"opengl32.dll"), "wglSwapBuffers");
 	//oSwapBuffers = (hkSwapBuffers)DetourFunction((PBYTE)wglSwapBuffersAddy, (PBYTE)mySwapBuffers);
@@ -94,8 +92,12 @@ DWORD WINAPI HackThread(HMODULE hModule) {
 		Sleep(10);
 	}
 
-	DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
-	DetourRemove((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
+	for (auto const& hook : hooks) {
+		hook->Disable();
+	}
+
+	//DetourRemove((PBYTE)oSetHealth, (PBYTE)mySetHealth);
+	//DetourRemove((PBYTE)oResolveEntityPointer, (PBYTE)myResolvesEntityPointer);
 	//DetourRemove((PBYTE)oSwapBuffers, (PBYTE)mySwapBuffers);
 
 	Sleep(10);
