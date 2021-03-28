@@ -112,9 +112,9 @@ bool HookAsm(void* toHook, void* ourFunct, int len) {
 	VirtualProtect(toHook, len, curProtection, &temp);
 }
 
-void PatchMem(BYTE* dst, BYTE* src, unsigned int size) {
+void PatchMem(void* toHook, BYTE* bytes, unsigned int size) {
 	DWORD curProtection;
-	VirtualProtect(dst, size, PAGE_EXECUTE_READWRITE, &curProtection);
-	memcpy(dst, src, size);
-	VirtualProtect(dst, size, curProtection, &curProtection);
+	VirtualProtect(toHook, size, PAGE_EXECUTE_READWRITE, &curProtection);
+	memcpy(toHook, bytes, size);
+	VirtualProtect(toHook, size, curProtection, &curProtection);
 }
