@@ -112,9 +112,29 @@ bool HookAsm(void* toHook, void* ourFunct, int len) {
 	VirtualProtect(toHook, len, curProtection, &temp);
 }
 
-void PatchMem(void* toHook, BYTE* bytes, unsigned int size) {
+void PatchMem(void* toHook, BYTE* bytes, int len) {
 	DWORD curProtection;
-	VirtualProtect(toHook, size, PAGE_EXECUTE_READWRITE, &curProtection);
-	memcpy(toHook, bytes, size);
-	VirtualProtect(toHook, size, curProtection, &curProtection);
+	VirtualProtect(toHook, len, PAGE_EXECUTE_READWRITE, &curProtection);
+	memcpy(toHook, bytes, len);
+	VirtualProtect(toHook, len, curProtection, &curProtection);
 }
+
+class AsmHook {
+public:
+	AsmHook(void* functionAddress, void* hookFunctionAddress, BYTE* originalBytes, int len) {
+		this->functionAddress = functionAddress;
+		this->hookFunctionAddress = hookFunctionAddress;
+		this->originalBytes = originalBytes;
+		this->len = len;
+		HookAsm(functionAddress, hookFunctionAddress, len);
+	}
+
+	void Disable() {
+		PatchMem(functionAddress, this->originalBytes, this->len);
+	}
+private:
+	void* functionAddress = nullptr;
+	void* hookFunctionAddress = nullptr;
+	BYTE* originalBytes;
+	int len = 0;
+};
