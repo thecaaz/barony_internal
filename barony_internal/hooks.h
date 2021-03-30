@@ -10,9 +10,9 @@ public:
 	virtual void Disable() = 0;
 };
 
-class Hook : public BaseHook {
+class DetourHook : public BaseHook {
 public:
-	Hook(void* functionAddress, void* hookFunctionAddress, uintptr_t* originalFunctionCallback) {
+	DetourHook(void* functionAddress, void* hookFunctionAddress, uintptr_t* originalFunctionCallback) {
 		this->functionAddress = functionAddress;
 		this->hookFunctionAddress = hookFunctionAddress;
 		*originalFunctionCallback = (uintptr_t)DetourFunction((PBYTE)functionAddress, (PBYTE)hookFunctionAddress);
