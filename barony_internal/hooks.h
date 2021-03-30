@@ -5,7 +5,12 @@ bool contextCreated = false;
 HGLRC myContext;
 HGLRC gameContext;
 
-class Hook {
+class BaseHook {
+public:
+	virtual void Disable() = 0;
+};
+
+class Hook : public BaseHook {
 public:
 	Hook(void* functionAddress, void* hookFunctionAddress, uintptr_t* originalFunctionCallback) {
 		this->functionAddress = functionAddress;
@@ -119,7 +124,7 @@ void PatchMem(void* toHook, BYTE* bytes, int len) {
 	VirtualProtect(toHook, len, curProtection, &curProtection);
 }
 
-class AsmHook {
+class AsmHook : public BaseHook {
 public:
 	AsmHook(void* functionAddress, void* hookFunctionAddress, BYTE* originalBytes, int len) {
 		this->functionAddress = functionAddress;
