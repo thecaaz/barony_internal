@@ -56,3 +56,19 @@ public:
 	double VelY; //0x00F0
 	double VelZ; //0x00F8
 }; //Size: 0x0100
+
+struct vec3d {
+	double x, y, z;
+};
+
+struct vec3 {
+	float x, y, z;
+};
+
+struct vec4 {
+	float x, y, z, w;
+};
+
+typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
+typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
+typedef BOOL(__stdcall* hkSwapBuffers)(HDC hDc);

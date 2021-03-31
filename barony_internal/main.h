@@ -16,22 +16,6 @@
 #include "sdk.h"
 #pragma comment (lib,"detours.lib")
 
-struct vec3d {
-	double x, y, z;
-};
-
-struct vec3 {
-	float x, y, z;
-};
-
-struct vec4 {
-	float x, y, z, w;
-};
-
-typedef void(__thiscall* hkSetHealth)(void* _this, int param1);
-typedef int(__fastcall* hkResolvesEntityPointer)(void* param_1);
-typedef BOOL(__stdcall* hkSwapBuffers)(HDC hDc);
-
 hkSetHealth oSetHealth = nullptr;
 hkResolvesEntityPointer oResolveEntityPointer = nullptr;
 hkSwapBuffers oSwapBuffers = nullptr;

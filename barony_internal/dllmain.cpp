@@ -1,6 +1,3 @@
-// dllmain.cpp : Defines the entry point for the DLL application.
-#include "main.h"
-#include "openglViewmatrix.h"
 #include "hooks.h"
 
 DWORD WINAPI HackThread(HMODULE hModule) {

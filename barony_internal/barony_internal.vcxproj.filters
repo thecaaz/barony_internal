@@ -468,10 +468,13 @@
     <ClInclude Include="sdk.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="hooks.h">
+    <ClInclude Include="hookClasses.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="openglViewmatrix.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="hooks.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -484,6 +487,12 @@
     </ClCompile>
     <ClCompile Include="glDraw.cpp">
       <Filter>OpenGl</Filter>
+    </ClCompile>
+    <ClCompile Include="hookFunctions.h">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="hookFunctions.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

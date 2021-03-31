@@ -297,6 +297,7 @@
     <ClInclude Include="glm\vec3.hpp" />
     <ClInclude Include="glm\vec4.hpp" />
     <ClInclude Include="glm\vector_relational.hpp" />
+    <ClInclude Include="hookClasses.h" />
     <ClInclude Include="hooks.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="openglViewmatrix.h" />
@@ -307,6 +308,8 @@
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="glDraw.cpp" />
+    <ClCompile Include="hookFunctions.cpp" />
+    <ClCompile Include="hookFunctions.h" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
