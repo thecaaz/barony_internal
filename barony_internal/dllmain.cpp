@@ -1,4 +1,5 @@
 #include "hooks.h"
+#include "hookClasses.h"
 
 DWORD WINAPI HackThread(HMODULE hModule) {
 	//Create Console
