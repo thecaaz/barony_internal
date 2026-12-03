@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cheatengine": {
+      "type": "stdio",
+      "command": "D:/GitHub/cheatengine-mcp-bridge/.venv/Scripts/python.exe",
+      "args": ["D:/GitHub/cheatengine-mcp-bridge/MCP_Server/mcp_cheatengine.py"]
+    }
+  }
+}

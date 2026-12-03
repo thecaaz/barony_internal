@@ -1,80 +1,25 @@
 #pragma once
+#include "pch.h"
 
-#include "main.h"
-#include "openglViewmatrix.h"
+namespace hooks {
 
-void __fastcall mySetHealth(void* _this, void* edx, int newHealth) {
-	auto entityData = (Entity*)oResolveEntityPointer(_this);
-	if ((uintptr_t)entityData == NULL)
-	{
-		oSetHealth(_this, newHealth);
-		return;
-	}
-	if ((uintptr_t)localPlayer == (uintptr_t)entityData)
-		newHealth = localPlayer->MaxHealth;
-	else
-		newHealth = 0;
-	oSetHealth(_this, newHealth);
-}
+// Install the render, camera, HP and mouse hooks (game::resolve() must have succeeded).
+bool install();
 
-int __fastcall myResolvesEntityPointer(void* param_1) {
-	auto ent = (Entity*)oResolveEntityPointer(param_1);
-	if ((uintptr_t)localPlayer != (uintptr_t)ent && (uintptr_t)ent != NULL) {
-		entityMap[(uintptr_t)param_1] = ent;
-		entityPositionMap[(uintptr_t)param_1] = (EntityPosition*)param_1;
-	}
-	return (int)ent;
-}
+// Disable hooks, wait until no game thread is inside our code, free the overlay.
+void uninstall();
 
-bool contextCreated = false;
-HGLRC myContext;
-HGLRC gameContext;
-BOOL __stdcall mySwapBuffers(HDC hDc) {
+// Counts game threads currently inside our code, so uninstall can wait for them.
+struct CallGuard {
+    CallGuard();
+    ~CallGuard();
+};
 
-	if ((uintptr_t)localPlayer == NULL)
-		return oSwapBuffers(hDc);
+// The game's Entity::setHP, bypassing our filter (game thread only).
+void setHP(void* entity, int hp);
 
-	//Save the games context
-	gameContext = wglGetCurrentContext();
+// The real SDL relative-mouse functions (bypassing our hook).
+bool sdlGetRelativeMouseMode();
+void sdlSetRelativeMouseMode(bool enabled);
 
-	//Create our own context if it hasn't been created yet
-	if (contextCreated == false)
-	{
-		contextCreated = true;
-		//Create new context
-		myContext = wglCreateContext(hDc);
-
-		//Make thread use our context
-		wglMakeCurrent(hDc, myContext);
-
-		//Setup our context
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		glOrtho(0.000000, 1152.000000, 0.000000, 864.000000, -1, 1);
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
-		glClearColor(0, 0, 0, 1.0);
-	}
-
-	//Make thread use our context
-	wglMakeCurrent(hDc, myContext);
-
-	//Draw something
-	GL::DrawOutline(300, 300, 200, 200, 2.0f, rgb::red);
-
-	getViewMatrix();
-	vec3 screen = { 0,0,0 };
-	for (auto const& [key, val] : entityMap)
-	{
-		auto position = entityPositionMap[key];
-
-		if (WorldToScreen({ (float)position->PositionX,(float)position->PositionY,(float)position->PositionZ }, screen, viewMatrix, 1152, 864)) {
-			GL::DrawOutline(screen.x, screen.y, 200, 200, 2.0f, rgb::red);
-		}
-	}
-
-	//Make thread to use games context again
-	wglMakeCurrent(hDc, gameContext);
-
-	return oSwapBuffers(hDc);
-}
+} // namespace hooks
